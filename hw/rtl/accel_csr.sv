@@ -7,6 +7,11 @@ module accel_csr
 ) (
   input  logic        clk,
   input  logic        rst_n,
+  // To and from the control core
+  output logic        start,          // 1 for one cycle: begin
+  output logic [31:0] start_pc,       // where the program is
+  output logic [31:0] args [8],       // the program's inputs
+  input  logic        core_done,      // 1 for one cycle: finished
   // Write: address from the host
   input  logic [11:0] s_axil_awaddr,
   input  logic        s_axil_awvalid,
@@ -31,8 +36,7 @@ module accel_csr
 );
   //------------------------------ Writes ------------------------------
   logic        wr_en;
-  logic [31:0] start_pc;
-  logic [31:0] args [8];
+  logic        busy, done, clear_done;
 
   // Take address and data together, only when the "got it" slot is empty
   assign wr_en          = s_axil_awvalid && s_axil_wvalid && !s_axil_bvalid;
@@ -60,6 +64,28 @@ module accel_csr
     end
   end
 
+  //------------------------- Go, busy, done ---------------------------
+  assign start = wr_en
+              && s_axil_awaddr == CSR_CTRL
+              && s_axil_wdata[0]
+              && !busy;
+
+  assign clear_done = wr_en
+                   && s_axil_awaddr == CSR_STATUS
+                   && s_axil_wdata[1];
+
+  always_ff @(posedge clk) begin
+    if (!rst_n)          busy <= 1'b0;
+    else if (start)      busy <= 1'b1;
+    else if (core_done)  busy <= 1'b0;
+  end
+
+  always_ff @(posedge clk) begin
+    if (!rst_n)                    done <= 1'b0;
+    else if (core_done)            done <= 1'b1;
+    else if (start || clear_done)  done <= 1'b0;
+  end
+
   //------------------------------ Reads -------------------------------
   logic [31:0] rd_value;
 
@@ -71,6 +97,7 @@ module accel_csr
   always_comb begin
     case (s_axil_araddr)
       CSR_ID:       rd_value = ACCEL_ID_VALUE;
+      CSR_STATUS:   rd_value = {30'd0, done, busy};
       CSR_START_PC: rd_value = start_pc;
       CSR_CFG0:     rd_value = 32'(VLEN);
       CSR_CFG1:     rd_value = {8'(MXU_ROWS), 8'(NUM_ACCS), 8'(NUM_TREGS), 8'(MAT_DIM)};

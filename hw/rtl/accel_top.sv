@@ -118,6 +118,10 @@ module accel_top
   // Host control port: no request is ever accepted, no response ever sent.
  
    // Host registers: answers reads from the host
+  logic        start, core_done;
+  logic [31:0] start_pc;
+  logic [31:0] args [8];
+
   accel_csr #(
     .VLEN(VLEN), .MAT_DIM(MAT_DIM), .NUM_TREGS(NUM_TREGS), .NUM_ACCS(NUM_ACCS),
     .MXU_ROWS(MXU_ROWS), .HBM_DATA_W(HBM_DATA_W), .ICACHE_LINES(ICACHE_LINES),
@@ -125,6 +129,10 @@ module accel_top
   ) u_csr (
     .clk            (clk),
     .rst_n          (rst_n),
+    .start          (start),
+    .start_pc       (start_pc),
+    .args           (args),
+    .core_done      (core_done),
         .s_axil_awaddr  (s_axil_awaddr),
     .s_axil_awvalid (s_axil_awvalid),
     .s_axil_awready (s_axil_awready),
@@ -142,6 +150,16 @@ module accel_top
     .s_axil_rvalid  (s_axil_rvalid),
     .s_axil_rready  (s_axil_rready)
   );
+
+  // FAKE CORE (temporary): waits 100 cycles after start, then says "done".
+  // The real control core replaces this.
+  logic [6:0] fake_count;
+  always_ff @(posedge clk) begin
+    if (!rst_n)                fake_count <= 7'd0;
+    else if (start)            fake_count <= 7'd100;
+    else if (fake_count != 0)  fake_count <= fake_count - 7'd1;
+  end
+  assign core_done = (fake_count == 7'd1);
 
   assign irq = 1'b0;
 
