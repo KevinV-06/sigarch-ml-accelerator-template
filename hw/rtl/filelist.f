@@ -8,4 +8,5 @@
 accel_pkg.sv
 accel_fp_pkg.sv
 accel_csr.sv
+accel_core.sv
 accel_top.sv
