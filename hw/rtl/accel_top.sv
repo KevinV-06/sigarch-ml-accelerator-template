@@ -116,10 +116,7 @@ module accel_top
   //---------------------------------------------------------------------------
 
   // Host control port: no request is ever accepted, no response ever sent.
-  assign s_axil_awready = 1'b0;
-  assign s_axil_wready  = 1'b0;
-  assign s_axil_bresp   = 2'b00;
-  assign s_axil_bvalid  = 1'b0;
+ 
    // Host registers: answers reads from the host
   accel_csr #(
     .VLEN(VLEN), .MAT_DIM(MAT_DIM), .NUM_TREGS(NUM_TREGS), .NUM_ACCS(NUM_ACCS),
@@ -128,6 +125,15 @@ module accel_top
   ) u_csr (
     .clk            (clk),
     .rst_n          (rst_n),
+        .s_axil_awaddr  (s_axil_awaddr),
+    .s_axil_awvalid (s_axil_awvalid),
+    .s_axil_awready (s_axil_awready),
+    .s_axil_wdata   (s_axil_wdata),
+    .s_axil_wvalid  (s_axil_wvalid),
+    .s_axil_wready  (s_axil_wready),
+    .s_axil_bresp   (s_axil_bresp),
+    .s_axil_bvalid  (s_axil_bvalid),
+    .s_axil_bready  (s_axil_bready),
     .s_axil_araddr  (s_axil_araddr),
     .s_axil_arvalid (s_axil_arvalid),
     .s_axil_arready (s_axil_arready),
