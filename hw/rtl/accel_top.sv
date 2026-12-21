@@ -120,10 +120,22 @@ module accel_top
   assign s_axil_wready  = 1'b0;
   assign s_axil_bresp   = 2'b00;
   assign s_axil_bvalid  = 1'b0;
-  assign s_axil_arready = 1'b0;
-  assign s_axil_rdata   = '0;
-  assign s_axil_rresp   = 2'b00;
-  assign s_axil_rvalid  = 1'b0;
+   // Host registers: answers reads from the host
+  accel_csr #(
+    .VLEN(VLEN), .MAT_DIM(MAT_DIM), .NUM_TREGS(NUM_TREGS), .NUM_ACCS(NUM_ACCS),
+    .MXU_ROWS(MXU_ROWS), .HBM_DATA_W(HBM_DATA_W), .ICACHE_LINES(ICACHE_LINES),
+    .NUM_CORES(NUM_CORES), .NUM_VPUS(NUM_VPUS), .NUM_MXUS(NUM_MXUS), .SPAD_KB(SPAD_KB)
+  ) u_csr (
+    .clk            (clk),
+    .rst_n          (rst_n),
+    .s_axil_araddr  (s_axil_araddr),
+    .s_axil_arvalid (s_axil_arvalid),
+    .s_axil_arready (s_axil_arready),
+    .s_axil_rdata   (s_axil_rdata),
+    .s_axil_rresp   (s_axil_rresp),
+    .s_axil_rvalid  (s_axil_rvalid),
+    .s_axil_rready  (s_axil_rready)
+  );
 
   assign irq = 1'b0;
 

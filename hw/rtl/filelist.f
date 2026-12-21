@@ -3,6 +3,9 @@
 # (sim.mk) and the DC flow (hw/synth/synthesis.tcl).
 # Add every module you write here. The SRAM wrapper accel_sram_1rw is
 # generated (hw/sram/sram_gen.py) and compiled automatically: do not list it.
+
+
 accel_pkg.sv
 accel_fp_pkg.sv
+accel_csr.sv
 accel_top.sv
